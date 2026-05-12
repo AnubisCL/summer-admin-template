@@ -1,0 +1,71 @@
+[workspace]
+members = [".", "migration"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+authors = ["summer-admin-template"]
+
+[package]
+name = "summer-admin-template"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+# summer-rs framework
+summer = "0.5"
+summer-web = "0.5"
+summer-sa-token = "0.5"
+summer-sea-orm = { version = "=0.5.0-rc.1", features = ["postgres", "with-web"] }
+
+# Pin sa-token-* family to versions compatible with summer-sa-token 0.5.1.
+# Released 0.1.14+ broke the public `adapter` / `layer` modules used by
+# summer-sa-token's prelude.
+sa-token-plugin-axum = "=0.1.12"
+sa-token-core = "=0.1.12"
+sa-token-adapter = "=0.1.12"
+sa-token-storage-memory = "=0.1.12"
+sa-token-macro = "=0.1.12"
+
+# SeaORM (entities + migration interop)
+sea-orm = { version = "=2.0.0-rc.37", features = [
+    "macros",
+    "sqlx-postgres",
+    "runtime-tokio-rustls",
+    "with-chrono",
+    "with-uuid",
+] }
+
+# In-workspace migration crate
+migration = { path = "migration" }
+
+# External components
+# NOTE: RocketMQ client kept as a TODO. Both candidates have blockers on
+# stable Rust 1.89:
+#   - `rocketmq-rust` 0.8.x (mxsm) uses nightly-only `#![feature(...)]`
+#   - `rocketmq` 5.0.0 (Apache 2023) calls `OffsetDateTime::now_local`
+#     without enabling the `time/local-offset` feature, fails to build.
+# Wire a real client once one of them is fixed, or call the RocketMQ HTTP
+# proxy directly via reqwest. See `src/components/mq.rs`.
+meilisearch-sdk = "0.33"
+reqwest = { version = "0.12", features = ["json", "multipart", "rustls-tls"] }
+
+# Common
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"
+thiserror = "2"
+tracing = "0.1"
+async-trait = "0.1"
+chrono = { version = "0.4", features = ["serde"] }
+bcrypt = "0.17"
+once_cell = "1"
+schemars = "1.1"
+
+[dev-dependencies]
+reqwest = { version = "0.12", features = ["json"] }

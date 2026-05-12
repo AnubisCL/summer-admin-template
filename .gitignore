@@ -1,0 +1,11 @@
+/target
+/.env
+config/app.local.toml
+*.swp
+.DS_Store
+/static
+/frontend/node_modules
+/frontend/dist
+.idea/
+.vscode/
+.claude/

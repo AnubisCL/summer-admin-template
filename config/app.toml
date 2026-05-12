@@ -1,0 +1,64 @@
+[web]
+port = 8000
+graceful = true
+global_prefix = "/api"
+
+[web.middlewares]
+logger = { enable = true, level = "info" }
+catch_panic = { enable = true }
+timeout_request = { enable = true, timeout = 30000 }
+compression = { enable = true }
+cors = { enable = true, allow_origins = ["*"], allow_headers = ["*"], allow_methods = ["*"], max_age = 60 }
+
+[sea-orm]
+uri = "postgres://postgres:postgres@localhost:5432/summer_admin"
+enable_logging = false
+
+[sa-token]
+token_name = "Authorization"
+timeout = 86400
+token_style = "Jwt"
+token_prefix = "Bearer "
+jwt_secret_key = "change-me-in-production-32-bytes!"
+jwt_algorithm = "HS512"
+jwt_issuer = "summer-admin"
+jwt_audience = "summer-admin-users"
+is_read_header = true
+enable_refresh_token = true
+refresh_token_timeout = 1209600
+
+[logger]
+enable = true
+level = "info"
+time_style = "local"
+time_pattern = "%Y-%m-%d %H:%M:%S"
+
+# === custom sections ===
+
+[admin]
+username = "admin"
+password = "change-me-in-production"
+display_name = "管理员"
+
+[oss]
+# s3-rust gateway base URL (no trailing slash). Configure access_key/secret_key
+# after creating an API key in the s3-rust admin console.
+gateway_url = "http://localhost:8001"
+access_key = ""
+secret_key = ""
+system_name = "summer-admin"
+
+[meilisearch]
+url = "http://localhost:7700"
+api_key = ""
+
+[rocketmq]
+# RocketMQ 5.x proxy address (used by rocketmq-client-rust 0.8).
+proxy_url = "localhost:8081"
+name_server = "localhost:9876"
+producer_group = "summer_admin_producer"
+consumer_group = "summer_admin_consumer"
+example_topic = "summer_admin_events"
+# When the broker is unreachable the producer/consumer skeletons log a
+# warning instead of panicking — flip to false to fail fast.
+allow_offline = true
